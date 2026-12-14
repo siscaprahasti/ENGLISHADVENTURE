@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENGLISH ADVENTURE QUEST: THE MYSTERY OF THE LOST TREASURE</title>
+  <style>
+    :root {
+      --bg1: #38bdf8;
+      --bg2: #a7f3d0;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #f59e0b;
+      --primary-dark: #b45309;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --accent: #7c3aed;
+      --shadow: 0 12px 0 rgba(15, 23, 42, 0.14), 0 20px 35px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Comic Sans MS", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #7dd3fc 0%, #bae6fd 45%, #86efac 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 4px solid #0284c7;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #0369a1;
+    }
+
+    .badge-wm {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #f59e0b;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 16px;
+      font-family: inherit;
+      font-weight: 800;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    button:active {
+      transform: translateY(3px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #1e293b;
+      padding: 12px 22px;
+      font-size: 1.05rem;
+      box-shadow: 0 6px 0 #b45309;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      box-shadow: 0 5px 0 #0369a1;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      box-shadow: 0 5px 0 #5b21b6;
+    }
+
+    .btn-small {
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #0f172a;
+      box-shadow: 0 3px 0 #94a3b8;
+    }
+
+    .container {
+      max-width: 980px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 16px 32px;
+      flex: 1;
+    }
+
+    .card-3d {
+      background: var(--card);
+      border: 4px solid #0f172a;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      animation: popIn 0.25s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0.5; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 20px;
+      align-items: center;
+    }
+
+    .char-stage {
+      background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 100%);
+      border: 3px solid #0284c7;
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: inset 0 -6px 0 rgba(2, 132, 199, 0.15);
+    }
+
+    .char-3d {
+      font-size: 4.5rem;
+      display: inline-block;
+      animation: floatChar 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 10px 8px rgba(15, 23, 42, 0.2));
+    }
+
+    @keyframes floatChar {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 3px solid #94a3b8;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    .worlds-map {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .world-box {
+      border: 4px solid #0f172a;
+      border-radius: 24px;
+      padding: 18px;
+      background: #fffbeb;
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.12);
+      position: relative;
+    }
+
+    .world-box.w2 { background: #eff6ff; }
+    .world-box.w3 { background: #fdf2f8; }
+
+    .world-box.locked {
+      opacity: 0.65;
+      filter: grayscale(0.45);
+    }
+
+    .level-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .lvl-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    .lvl-btn.done {
+      background: #dcfce7;
+      border-color: #15803d;
+    }
+
+    .lvl-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .prompt-box {
+      background: #f0f9ff;
+      border: 3px solid #0284c7;
+      border-radius: 22px;
+      padding: 18px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .visual-art {
+      font-size: 3rem;
+      margin: 8px 0;
+      letter-spacing: 6px;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 18px;
+      padding: 14px;
+      font-size: 1.05rem;
+      box-shadow: 0 6px 0 #94a3b8;
+      min-height: 64px;
+    }
+
+    .choice-btn:hover {
+      background: #fef9c3;
+    }
+
+    .word-bank, .answer-zone {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      min-height: 54px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 2px dashed #64748b;
+      background: #f8fafc;
+      margin: 10px 0;
+    }
+
+    .chip {
+      background: #fde68a;
+      border: 2px solid #b45309;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #b45309;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+      color: #14532d;
+    }
+
+    .feedback.err {
+      display: block;
+      background: #fee2e2;
+      border: 2px solid #dc2626;
+      color: #7f1d1d;
+    }
+
+    .cert-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #ecfccb 100%);
+      border: 6px double #b45309;
+      border-radius: 24px;
+      padding: 28px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.85);
+      border-top: 2px solid #94a3b8;
+    }
+
+    @media print {
+      .topbar, footer, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .card-3d {
+        box-shadow: none;
+        border: 2px solid #000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span>🗺️ ENGLISH ADVENTURE QUEST</span>
+      <span class="badge-wm">Karya: Sisca Prahasti Widianingrum.K</span>
+    </div>
+    <div class="hud">
+      <div class="pill">👤 <span id="hudPlayer">Penjelajah</span></div>
+      <div class="pill">❤️ <span id="hudLives">5</span></div>
+      <div class="pill">⭐ <span id="hudPoints">0</span></div>
+      <div class="pill">🪙 <span id="hudCoins">0</span></div>
+      <div class="pill">🔑 <span id="hudKeys">0</span>/3</div>
+      <div class="pill" id="hudTimerPill" style="display:none;">⏱️ <span id="hudTimer">25</span>s</div>
+      <button class="btn-small" id="btnMusic" onclick="toggleMusic()">🔊 Musik ON</button>
+      <button class="btn-small" onclick="goMap()">🗺️ Peta</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- LAYAR AWAL -->
+    <section id="screenStart" class="card-3d">
+      <div class="hero-grid">
+        <div>
+          <h1 style="margin:0 0 8px; font-size:1.85rem; color:#0f172a;">
+            THE MYSTERY OF THE LOST TREASURE
+          </h1>
+          <p style="margin:0 0 14px; color:var(--muted); font-weight:700; line-height:1.5;">
+            Selamat datang, Penjelajah Cilik! Harta karun <strong>English Land</strong> dikunci oleh monster penjaga.
+            Selesaikan <strong>15 tantangan</strong> di <strong>3 Dunia</strong> (Chapter 1–3 Bahasa Inggris Kelas 3 SD/MI) untuk mengumpulkan <strong>3 Kunci</strong> dan membuka peti harta karun!
+          </p>
+
+          <div class="form-group">
+            <label for="playerName">Nama Penjelajah / Kelompok</label>
+            <input type="text" id="playerName" placeholder="Contoh: Rafi atau Kelompok Bintang" maxlength="40" />
+          </div>
+
+          <div class="form-group">
+            <label for="playMode">Mode Bermain</label>
+            <select id="playMode">
+              <option value="Individu">Individu</option>
+              <option value="Kelompok">Kelompok</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="difficulty">Tingkat Kesulitan</label>
+            <select id="difficulty">
+              <option value="Mudah">Mudah (Santai &amp; Petunjuk Jelas)</option>
+              <option value="Sedang">Sedang (Tantangan Seru)</option>
+              <option value="Menantang">Menantang (Ada Timer &amp; Poin Ekstra)</option>
+            </select>
+          </div>
+
+          <button class="btn-primary" onclick="startAdventure()">🚀 Mulai Petualangan</button>
+        </div>
+
+        <div class="char-stage">
+          <div class="char-3d">🧭🧒🐉</div>
+          <h3 style="margin:10px 0 6px;">Misi 3 Dunia Kelas 3 SD</h3>
+          <p style="margin:0; font-size:0.92rem; font-weight:700; color:#1e293b;">
+            • World 1: My Self<br/>
+            • World 2: My Family<br/>
+            • World 3: My Family's Activities at Home
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYAR PETA DUNIA -->
+    <section id="screenMap" class="card-3d" style="display:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <h2 style="margin:0;">🗺️ Peta Petualangan English Land</h2>
+          <p style="margin:4px 0 0; color:var(--muted); font-weight:700;">
+            Mode: <span id="infoMode">Individu</span> • Tingkat: <span id="infoDiff">Mudah</span> • Progres: <span id="infoProg">0/15</span> Level
+          </p>
+        </div>
+        <button class="btn-purple" id="btnTreasure" onclick="openTreasure()" disabled>
+          🔒 Peti Harta Karun (Butuh 3 Kunci)
+        </button>
+      </div>
+
+      <div class="worlds-map" id="worldsContainer"></div>
+    </section>
+
+    <!-- LAYAR LEVEL / TANTANGAN -->
+    <section id="screenGame" class="card-3d" style="display:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <span class="badge-wm" id="gameWorldBadge">World 1</span>
+          <h2 id="gameLevelTitle" style="margin:6px 0 2px;">Level Title</h2>
+          <div id="gameLevelDesc" style="color:var(--muted); font-weight:700; font-size:0.92rem;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="speakCurrent()">🔈 Dengar</button>
+          <button class="btn-small" onclick="showHint()">💡 Petunjuk</button>
+        </div>
+      </div>
+
+      <div class="prompt-box">
+        <div id="questionCounter" style="font-size:0.85rem; font-weight:800; color:#0369a1;">Soal 1/2</div>
+        <div class="visual-art" id="questionArt">👋🌞</div>
+        <div id="questionText" style="font-size:1.2rem; font-weight:900;">Pertanyaan...</div>
+        <div id="questionSub" style="margin-top:6px; font-size:0.92rem; color:#334155; font-weight:700;"></div>
+      </div>
+
+      <div id="interactionArea"></div>
+
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button class="btn-small" onclick="goMap()">⬅️ Kembali ke Peta</button>
+        <button class="btn-primary" id="btnNextQ" style="display:none;" onclick="nextStep()">Lanjut ➡️</button>
+      </div>
+    </section>
+
+    <!-- LAYAR HARTA KARUN & SERTIFIKAT -->
+    <section id="screenFinish" class="card-3d" style="display:none;">
+      <div style="text-align:center;">
+        <div style="font-size:3.5rem;">🏆💎🗝️</div>
+        <h2 style="margin:6px 0;">Harta Karun English Land Terbuka!</h2>
+        <p style="margin:0; font-weight:700; color:var(--muted);">
+          Selamat! Semua monster penjaga telah dilewati dan rahasia harta karun terungkap.
+        </p>
+      </div>
+
+      <div class="choices-grid" style="margin-top:18px;">
+        <div class="pill" style="justify-content:center; padding:12px;">✅ Benar: <span id="statCorrect">0</span></div>
+        <div class="pill" style="justify-content:center; padding:12px;">❌ Salah: <span id="statWrong">0</span></div>
+        <div class="pill" style="justify-content:center; padding:12px;">⭐ Skor: <span id="statScore">0</span></div>
+        <div class="pill" style="justify-content:center; padding:12px;">🌟 Bintang: <span id="statStars">0</span></div>
+      </div>
+
+      <div class="cert-box">
+        <div style="font-size:0.85rem; font-weight:900; letter-spacing:2px; color:#b45309;">
+          SERTIFIKAT PENGHARGAAN DIGITAL
+        </div>
+        <h3 style="margin:8px 0; font-size:1.6rem; color:#0f172a;">
+          ENGLISH ADVENTURE QUEST
+        </h3>
+        <p style="margin:6px 0; font-weight:700;">Diberikan dengan bangga kepada:</p>
+        <div id="certName" style="font-size:1.5rem; font-weight:900; color:#0369a1; margin:6px 0;">
+          Penjelajah Cilik
+        </div>
+        <p id="certDetail" style="margin:8px 0; font-weight:700; color:#334155;">
+          Telah menyelesaikan misi Bahasa Inggris Kelas 3 SD/MI (My Self, My Family, dan My Family's Activities at Home).
+        </p>
+        <div style="margin-top:14px; font-weight:900; color:#92400e;">
+          Pembuat Game: Sisca Prahasti Widianingrum.K
+        </div>
+      </div>
+
+      <div class="no-print" style="margin-top:18px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="window.print()">🖨️ Cetak / Simpan Sertifikat</button>
+        <button class="btn-primary" onclick="resetAll()">🔄 Main Lagi</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    ENGLISH ADVENTURE QUEST: THE MYSTERY OF THE LOST TREASURE • Watermark &amp; Creator: <strong>Sisca Prahasti Widianingrum.K</strong>
+  </footer>
+
+  <script>
+    // --- AUDIO & VOICE (WEB AUDIO API + SPEECH SYNTHESIS) ---
+    let audioCtx = null;
+    let musicEnabled = true;
+    let musicInterval = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration = 0.16, type = "sine", gainVal = 0.08) {
+      if (!musicEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, 0.12, "triangle", 0.12);
+      setTimeout(() => playTone(659.25, 0.12, "triangle", 0.12), 110);
+      setTimeout(() => playTone(783.99, 0.22, "triangle", 0.14), 220);
+    }
+
+    function sfxWrong() {
+      playTone(240, 0.18, "sawtooth", 0.09);
+      setTimeout(() => playTone(180, 0.22, "sawtooth", 0.09), 150);
+    }
+
+    function startBackgroundMusic() {
+      stopBackgroundMusic();
+      if (!musicEnabled) return;
+      const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33];
+      let idx = 0;
+      musicInterval = setInterval(() => {
+        if (!musicEnabled || !audioCtx || audioCtx.state !== "running") return;
+        playTone(notes[idx % notes.length], 0.14, "sine", 0.03);
+        idx++;
+      }, 520);
+    }
+
+    function stopBackgroundMusic() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      document.getElementById("btnMusic").textContent = musicEnabled ? "🔊 Musik ON" : "🔇 Musik OFF";
+      if (musicEnabled) {
+        ensureAudio();
+        startBackgroundMusic();
+      } else {
+        stopBackgroundMusic();
+      }
+    }
+
+    function speakEnglish(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // --- 15 LEVELS ACROSS 3 WORLDS (CLASS 3 SD ENGLISH) ---
+    const WORLDS = [
+      {
+        id: 1,
+        cls: "w1",
+        title: "World 1: My Self",
+        boss: "🐉 Riku the Shadow Dragon",
+        levels: [
+          {
+            id: "w1l1",
+            name: "1. Greeting Challenge",
+            type: "mcq",
+            desc: "Pilih ungkapan salam yang tepat berdasarkan gambar dan situasi.",
+            hint: "Matahari terbit di pagi hari = Good morning.",
+            questions: [
+              {
+                art: "🌅🐓👋",
+                prompt: "It is 7:00 AM at school. What do you say to your teacher?",
+                speak: "Good morning, sir.",
+                options: ["Good morning!", "Good night!", "Goodbye!"],
+                answer: "Good morning!"
+              },
+              {
+                art: "🌙⭐🛌",
+                prompt: "It is 9:00 PM and you go to sleep. What do you say?",
+                speak: "Good night, Mom.",
+                options: ["Good afternoon!", "Good night!", "Nice to meet you!"],
+                answer: "Good night!"
+              }
+            ]
+          },
+          {
+            id: "w1l2",
+            name: "2. Who Am I?",
+            type: "arrange",
+            desc: "Susun kata menjadi kalimat perkenalan yang benar.",
+            hint: "Awali dengan 'My name is ...'",
+            questions: [
+              {
+                art: "🧒🎒📝",
+                prompt: "Arrange the words to introduce your name:",
+                speak: "My name is Sisca.",
+                words: ["is", "My", "Sisca.", "name"],
+                answer: "My name is Sisca."
+              },
+              {
+                art: "🏫👧📚",
+                prompt: "Arrange the words to tell your grade:",
+                speak: "I am in grade three.",
+                words: ["grade", "I", "three.", "am", "in"],
+                answer: "I am in grade three."
+              }
+            ]
+          },
+          {
+            id: "w1l3",
+            name: "3. Number Mystery",
+            type: "listen",
+            desc: "Dengarkan dan tebak angka dalam Bahasa Inggris (1–10).",
+            hint: "Klik tombol 🔈 Dengar lalu cocokkan bunyi angkanya.",
+            questions: [
+              {
+                art: "🔢🎧❓",
+                prompt: "Listen carefully and choose the number you hear:",
+                speak: "seven",
+                options: ["six", "seven", "nine"],
+                answer: "seven"
+              },
+              {
+                art: "🔢🎧✨",
+                prompt: "Listen and pick the right number:",
+                speak: "ten",
+                options: ["eight", "ten", "four"],
+                answer: "ten"
+              }
+            ]
+          },
+          {
+            id: "w1l4",
+            name: "4. Age Challenge",
+            type: "fill",
+            desc: "Jawab pertanyaan 'How old are you?' dengan tepat.",
+            hint: "Kelas 3 SD biasanya berusia 9 tahun = nine.",
+            questions: [
+              {
+                art: "🎂🕯️🕯️🕯️🕯️🕯️🕯️🕯️🕯️🕯️",
+                prompt: "How old are you? Count the candles: I am _____ years old.",
+                speak: "I am nine years old.",
+                options: ["nine", "two", "five"],
+                answer: "nine"
+              },
+              {
+                art: "🎈8️⃣🎉",
+                prompt: "Rafi has 8 candles. Complete: He is _____ years old.",
+                speak: "He is eight years old.",
+                options: ["three", "eight", "six"],
+                answer: "eight"
+              }
+            ]
+          },
+          {
+            id: "w1l5",
+            name: "5. Activity Hunter (Boss)",
+            type: "guess",
+            desc: "Tebak aktivitas favorit sepulang sekolah melalui gambar.",
+            hint: "Sepeda = riding a bicycle; membaca buku = reading a book.",
+            questions: [
+              {
+                art: "🚲🌳☀️",
+                prompt: "After school, what favorite activity is this?",
+                speak: "riding a bicycle",
+                options: ["riding a bicycle", "sleeping", "cooking"],
+                answer: "riding a bicycle"
+              },
+              {
+                art: "📖✏️🎒",
+                prompt: "Look at the picture after school. What is it?",
+                speak: "reading a book",
+                options: ["swimming", "reading a book", "driving a car"],
+                answer: "reading a book"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        cls: "w2",
+        title: "World 2: My Family",
+        boss: "🦉 Professor Hoot the Gatekeeper",
+        levels: [
+          {
+            id: "w2l1",
+            name: "1. Family Puzzle",
+            type: "arrange",
+            desc: "Susun potongan kata menjadi kalimat tentang keluarga.",
+            hint: "Susun mulai dari 'This is my ...'",
+            questions: [
+              {
+                art: "🧩👨‍👩‍👧‍👦",
+                prompt: "Put the puzzle words in order:",
+                speak: "This is my family.",
+                words: ["my", "This", "family.", "is"],
+                answer: "This is my family."
+              },
+              {
+                art: "🧩👵👴",
+                prompt: "Arrange the words:",
+                speak: "They are my grandparents.",
+                words: ["my", "They", "grandparents.", "are"],
+                answer: "They are my grandparents."
+              }
+            ]
+          },
+          {
+            id: "w2l2",
+            name: "2. Find My Family",
+            type: "match",
+            desc: "Cocokkan gambar anggota keluarga dengan kosakata yang tepat.",
+            hint: "Grandmother = nenek, Grandfather = kakek, Sister = saudara perempuan.",
+            questions: [
+              {
+                art: "👵👓🧶",
+                prompt: "Match the picture with the family member:",
+                speak: "grandmother",
+                options: ["grandfather", "grandmother", "brother"],
+                answer: "grandmother"
+              },
+              {
+                art: "👨💼🕶️",
+                prompt: "Who is this in the family picture?",
+                speak: "father",
+                options: ["mother", "father", "sister"],
+                answer: "father"
+              }
+            ]
+          },
+          {
+            id: "w2l3",
+            name: "3. Who Is He?",
+            type: "tf",
+            desc: "Jawab pernyataan True (Benar) atau False (Salah) berdasarkan gambar.",
+            hint: "Perhatikan laki-laki (
